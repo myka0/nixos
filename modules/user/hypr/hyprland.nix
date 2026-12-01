@@ -23,7 +23,7 @@
 
   # xdg-desktop-portal-hyprland patched with RemoteDesktop portal
   # Upstream: https://github.com/hyprwm/xdg-desktop-portal-hyprland/pull/428
-  portalPackage = inputs.nixpkgs-unstable.legacyPackages.${pkgs.system}.xdg-desktop-portal-hyprland.overrideAttrs (old: {
+  portalPackage = pkgs.xdg-desktop-portal-hyprland.overrideAttrs (old: {
     version = "1.4.1+remotedesktop";
     src = pkgs.fetchFromGitHub {
       owner = "raj45681";

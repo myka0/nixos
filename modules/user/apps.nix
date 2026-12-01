@@ -109,7 +109,6 @@
     zsync
     lshw
     dua
-    kikit
     egl-wayland
     eglexternalplatform
     libGL
