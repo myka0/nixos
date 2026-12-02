@@ -5,7 +5,21 @@
   inputs,
   ...
 }: let
-  bongo = ./bongo;
+  bongo = pkgs.runCommand "bongo" {} ''
+    mkdir -p $out
+    cp ${./bongo}/*.png $out/
+  '';
+
+  bongoPath = builtins.unsafeDiscardStringContext "${bongo}";
+
+  hyprPkgs = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+  hyprlandPkg = hyprPkgs.hyprland;
+
+  hyprBongocat = hyprPkgs.callPackage ./hypr-bongocat.nix {
+    mkHyprlandPlugin = hyprPkgs.hyprlandPlugins.mkHyprlandPlugin;
+  };
+
+  hyprBongocatPath = builtins.unsafeDiscardStringContext "${hyprBongocat}/lib/libhypr-bongocat.so";
 
   # xdg-desktop-portal-hyprland patched with RemoteDesktop portal
   # Upstream: https://github.com/hyprwm/xdg-desktop-portal-hyprland/pull/428
@@ -50,16 +64,24 @@ in {
       };
     };
 
-    xdg.configFile."hypr/hyprsplit/init.lua".text = builtins.readFile "${inputs.hyprsplit}/init.lua";
+    xdg.configFile = {
+      "hypr/hyprsplit/init.lua".text = builtins.readFile "${inputs.hyprsplit}/init.lua";
+      "hypr/hypr-bongocat/bongo/both.png".source = ./bongo/both.png;
+      "hypr/hypr-bongocat/bongo/left.png".source = ./bongo/left.png;
+      "hypr/hypr-bongocat/bongo/right.png".source = ./bongo/right.png;
+      "hypr/hypr-bongocat/bongo/none.png".source = ./bongo/none.png;
+    };
 
     wayland.windowManager.hyprland = {
       enable = true;
-      package = pkgs.hyprland;
+      package = hyprlandPkg;
       portalPackage = portalPackage;
       configType = "lua";
       xwayland.enable = true;
 
       extraConfig = ''
+        hl.plugin.load("${hyprBongocatPath}")
+
         -- Settings
         hl.config({
           general = {
@@ -112,6 +134,14 @@ in {
           animations = { enabled = true },
           misc = { force_default_wallpaper = 0 },
           debug = { vfr = true },
+          plugin = {
+            hypr_bongocat = {
+              size = {100, 0},
+              pos = {0, -31},
+              origin = {1, 0},
+              imgs = "${bongoPath}",
+            },
+          },
         })
 
         hl.device({ name = "wacom-intuos-pro-m-pen", output = "DP-1" })
@@ -232,6 +262,8 @@ in {
     };
 
     # Set session variables
+    home.extraDependencies = [hyprBongocat bongo];
+
     home.sessionVariables = {
       WLR_NO_HARDWARE_CURSORS = "1";
       NIXOS_OZONE_WL = "1";

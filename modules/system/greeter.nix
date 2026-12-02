@@ -1,12 +1,18 @@
-{pkgs, ...}: let
+{
+  pkgs,
+  inputs,
+  ...
+}: let
   tuigreet = "${pkgs.tuigreet}/bin/tuigreet";
+  hyprland = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.hyprland;
+  startHyprland = "${hyprland}/bin/start-hyprland";
 in {
   services.greetd = {
     enable = true;
     settings = {
       default_session = {
         command = ''
-          ${tuigreet} --time --time-format '%a, %d %b %Y • %T' --greeting  '[Become Visible]' --asterisks --remember --cmd Hyprland'';
+          ${tuigreet} --time --time-format '%a, %d %b %Y • %T' --greeting  '[Become Visible]' --asterisks --remember --cmd ${startHyprland}'';
         user = "greeter";
       };
     };
