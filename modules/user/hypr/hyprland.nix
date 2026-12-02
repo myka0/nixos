@@ -5,20 +5,6 @@
   inputs,
   ...
 }: let
-  hyprlandPkg = inputs.hyprland.packages.${pkgs.system}.hyprland;
-
-  hyprPkgs = pkgs.extend (_final: _prev: {
-    hyprland = hyprlandPkg;
-  });
-
-  hyprfoci = hyprPkgs.callPackage ./hyprfoci.nix {
-    mkHyprlandPlugin = hyprPkgs.hyprlandPlugins.mkHyprlandPlugin;
-  };
-
-  hyprsplit = hyprPkgs.callPackage ./hyprsplit.nix {
-    mkHyprlandPlugin = hyprPkgs.hyprlandPlugins.mkHyprlandPlugin;
-  };
-
   bongo = ./bongo;
 
   # xdg-desktop-portal-hyprland patched with RemoteDesktop portal
@@ -64,207 +50,184 @@ in {
       };
     };
 
+    xdg.configFile."hypr/hyprsplit/init.lua".text = builtins.readFile "${inputs.hyprsplit}/init.lua";
+
     wayland.windowManager.hyprland = {
       enable = true;
-      package = hyprlandPkg;
+      package = pkgs.hyprland;
       portalPackage = portalPackage;
-      configType = "hyprlang";
+      configType = "lua";
       xwayland.enable = true;
-      plugins = with hyprPkgs; [
-        hyprsplit
-        hyprfoci
-      ];
-
-      settings = {
-        windowrulev2 = [
-          "float,class:^(com-group_finity-mascot-Main)$"
-          "noblur,class:^(com-group_finity-mascot-Main)$"
-          "noshadow,class:^(com-group_finity-mascot-Main)$"
-          "bordersize 0,class:^(com-group_finity-mascot-Main)$"
-
-          "float,class:^(Shijima-Qt)$"
-          "noblur,class:^(Shijima-Qt)$"
-          "noshadow,class:^(Shijima-Qt)$"
-          "bordersize 0,class:^(Shijima-Qt)$"
-        ];
-
-        input = {
-          kb_layout = "us";
-
-          follow_mouse = 1;
-          mouse_refocus = "false";
-          accel_profile = "flat";
-          touchpad = {natural_scroll = "yes";};
-
-          sensitivity = 0.2;
-        };
-
-        device = {
-          name = "wacom-intuos-pro-m-pen";
-          output = "DP-1";
-        };
-
-        general = {
-          gaps_in = 4;
-          gaps_out = 8;
-          border_size = 2;
-          "col.active_border" = "rgb(dc4058)";
-          "col.inactive_border" = "rgb(42292d)";
-
-          layout = "dwindle";
-
-          allow_tearing = false;
-        };
-
-        plugin = {
-          hyprsplit = {
-            num_workspaces = 7;
-            persistent_workspaces = true;
-          };
-
-          hyprfoci = {
-            size = "100, 0";
-            pos = "0, -31";
-            origin = "1, 0";
-            imgs = "${bongo}";
-          };
-        };
-
-        decoration = {
-          rounding = 0;
-
-          blur = {
-            enabled = true;
-            size = 3;
-            passes = 5;
-            new_optimizations = true;
-            ignore_opacity = true;
-            xray = false;
-            popups = true;
-          };
-
-          shadow = {
-            enabled = false;
-            range = 4;
-            render_power = 3;
-            color = "rgba(1a1a1aee)";
-          };
-        };
-
-        animations = {
-          enabled = "yes";
-          bezier = "myBezier, 0.05, 0.9, 0.1, 1.05";
-        };
-
-        misc = {
-          force_default_wallpaper = 0;
-          vfr = true;
-        };
-      };
 
       extraConfig = ''
-        monitor = eDP-1, preferred, 0x0, 1
-        monitor = HDMI-A-1, preferred, 2560x0, 1
-        monitor = DP-1, 1920x1080@144, 4480x0, 1
-        monitor = DP-3, preferred, auto, 1
-        monitor = DP-4, preferred, auto, 1
+        -- Settings
+        hl.config({
+          general = {
+            gaps_in = 4,
+            gaps_out = 8,
+            border_size = 2,
 
-        # Animations
-        animation = windows, 1, 7, myBezier
-        animation = windowsOut, 1, 7, default, popin 80%
-        animation = border, 1, 10, default
-        animation = borderangle, 1, 8, default
-        animation = fade, 1, 7, default
-        animation = workspaces, 1, 6, default
+            col = {
+              active_border = "rgb(dc4058)",
+              inactive_border = "rgb(42292d)",
+            },
 
-        layerrule = blur, waybar
-        layerrule = blur, wofi
+            layout = "dwindle",
 
-        $mainMod = SUPER
+            allow_tearing = false,
+          },
 
-        # Application actions
-        bind = $mainMod, RETURN, exec, kitty
-        bind = $mainMod SHIFT, C, killactive,
-        bind = $mainMod, ESC, exec, exit
-        bind = $mainMod, F, exec, nemo
-        bind = $mainMod, V, togglefloating,
-        bind = $mainMod, R, exec, wofi
-        bind = $mainMod, P, pseudo, # dwindle
-        bind = $mainMod, J, togglesplit, # dwindle
-        bind = $mainMod, B, exec, qutebrowser
-        bind = $mainMod SHIFT, F, exec, firefox
-        bind = $mainMod, S, exec, hyprshot -m region -f screenshot.png
-        bind = $mainMod SHIFT, S, exec, hyprshot -m window -f screenshot.png
-        bind = $mainMod, D, exec, record-region
-        bind = $mainMod SHIFT, D, exec, record-window
-        bind = $mainMod SHIFT CTRL, D, exec, pkill -INT wf-recorder
-        bind = $mainMod SHIFT, X, exec, hyprpicker -an
+          input = {
+            kb_layout = "us",
 
-        # System actions
-        bind = $mainMod, M, fullscreen,
-        bind = $mainMod SHIFT, M, exec, toggle-mic
-        bind = $mainMod SHIFT, Q, exec, systemctl suspend
-        bind = $mainMod SHIFT, equal, exec, hyprctl keyword monitor eDP-1, 2560x1600, auto, 1.6
-        bind = $mainMod SHIFT, minus, exec, hyprctl keyword monitor eDP-1, 2560x1600, auto, 1
-        bind = , XF86MonBrightnessDown, exec, brightnessctl set 5%-
-        bind = , XF86MonBrightnessUp, exec, brightnessctl set +5%
-        bind = , XF86AudioMicMute, exec, amixer set Capture nocap
-        bind = , XF86Launch1, exec, amixer set Capture cap
-        bind = , XF86AudioRaiseVolume, exec, amixer sset Master 5%+
-        bind = , XF86AudioLowerVolume, exec, amixer sset Master 5%-
+            follow_mouse = 1,
+            mouse_refocus = false,
+            accel_profile = "flat",
+            touchpad = { natural_scroll = true },
 
-        # Focus and workspace movement
-        bind = $mainMod, left, movefocus, l
-        bind = $mainMod, right, movefocus, r
-        bind = $mainMod, up, movefocus, u
-        bind = $mainMod, down, movefocus, d
+            sensitivity = 0.2,
+          },
 
-        # Switch workspaces
-        bind = SUPER, 1, split:workspace, 1
-        bind = SUPER, 2, split:workspace, 2
-        bind = SUPER, 3, split:workspace, 3
-        bind = SUPER, 4, split:workspace, 4
-        bind = SUPER, 5, split:workspace, 5
-        bind = SUPER, 6, split:workspace, 6
-        bind = SUPER, 7, split:workspace, 7
-        bind = SUPER, 8, split:workspace, 8
-        bind = SUPER, 9, split:workspace, 9
-        bind = SUPER, 0, split:workspace, 10
+          decoration = {
+            rounding = 0,
 
-        # Move active window to a workspace
-        bind = SUPER SHIFT, 1, split:movetoworkspacesilent, 1
-        bind = SUPER SHIFT, 2, split:movetoworkspacesilent, 2
-        bind = SUPER SHIFT, 3, split:movetoworkspacesilent, 3
-        bind = SUPER SHIFT, 4, split:movetoworkspacesilent, 4
-        bind = SUPER SHIFT, 5, split:movetoworkspacesilent, 5
-        bind = SUPER SHIFT, 6, split:movetoworkspacesilent, 6
-        bind = SUPER SHIFT, 7, split:movetoworkspacesilent, 7
-        bind = SUPER SHIFT, 8, split:movetoworkspacesilent, 8
-        bind = SUPER SHIFT, 9, split:movetoworkspacesilent, 9
-        bind = SUPER SHIFT, 0, split:movetoworkspacesilent, 10
+            blur = {
+              enabled = true,
+              size = 3,
+              passes = 5,
+              new_optimizations = true,
+              ignore_opacity = true,
+              xray = false,
+              popups = true,
+            },
 
-        bind = SUPER SHIFT, g, split:grabroguewindows
+            shadow = {
+              enabled = false,
+              range = 4,
+              render_power = 3,
+              color = "rgba(1a1a1aee)",
+            },
+          },
 
-        # Special workspaces
-        bind = $mainMod, N, togglespecialworkspace, magic
-        bind = $mainMod SHIFT, N, movetoworkspace, special:magic
+          animations = { enabled = true },
+          misc = { force_default_wallpaper = 0 },
+          debug = { vfr = true },
+        })
 
-        # Scroll through workspaces
-        bind = $mainMod, mouse_down, workspace, e+1
-        bind = $mainMod, mouse_up, workspace, e-1
+        hl.device({ name = "wacom-intuos-pro-m-pen", output = "DP-1" })
 
-        # Move/resize windows
-        bindm = $mainMod, mouse:272, movewindow
-        bindm = $mainMod, mouse:273, resizewindow
+        -- Monitors
+        hl.monitor({ output = "eDP-1", mode = "preferred", position = "0x0", scale = 1 })
+        hl.monitor({ output = "HDMI-A-1", mode = "preferred", position = "2560x0", scale = 1 })
+        hl.monitor({ output = "DP-1", mode = "1920x1080@144", position = "4480x0", scale = 1 })
+        hl.monitor({ output = "DP-3", mode = "preferred", position = "auto", scale = 1 })
+        hl.monitor({ output = "DP-4", mode = "preferred", position = "auto", scale = 1 })
 
-        # Launch services
-        exec-once = dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP
-        exec-once = hyprpm reload -n
-        exec-once = systemctl --user start hyprpolkitagent
-        exec-once = nm-applet --indicator
-        exec-once = waybar
-        exec-once = swaync
-        exec-once = syncthing
+        -- Animations
+        hl.curve("myBezier", { type = "bezier", points = { {0.05, 0.9}, {0.1, 1.05} } })
+        hl.animation({ leaf = "windows", enabled = true, speed = 7, bezier = "myBezier" })
+        hl.animation({ leaf = "windowsOut", enabled = true, speed = 7, bezier = "default", style = "popin 80%" })
+        hl.animation({ leaf = "border", enabled = true, speed = 10, bezier = "default" })
+        hl.animation({ leaf = "borderangle", enabled = true, speed = 8, bezier = "default" })
+        hl.animation({ leaf = "fade", enabled = true, speed = 7, bezier = "default" })
+        hl.animation({ leaf = "workspaces", enabled = true, speed = 6, bezier = "default" })
+
+        -- Window rules
+        hl.window_rule({
+          match = { class = "^(com-group_finity-mascot-Main)$" },
+          float = true,
+          no_blur = true,
+          no_shadow = true,
+          border_size = 0,
+        })
+        hl.window_rule({
+          match = { class = "^(Shijima-Qt)$" },
+          float = true,
+          no_blur = true,
+          no_shadow = true,
+          border_size = 0,
+        })
+
+        -- Layer rules
+        hl.layer_rule({ match = { namespace = "waybar" }, blur = true })
+        hl.layer_rule({ match = { namespace = "wofi" }, blur = true })
+
+        local mod = "SUPER"
+
+        local hs = require("hyprsplit")
+        hs.config({ num_workspaces = 7, persistent_workspaces = true })
+
+        -- Application actions
+        hl.bind(mod .. " + RETURN", hl.dsp.exec_cmd("kitty"))
+        hl.bind(mod .. " + SHIFT + C", hl.dsp.window.close())
+        hl.bind(mod .. " + Escape", hl.dsp.exit())
+        hl.bind(mod .. " + F", hl.dsp.exec_cmd("nemo"))
+        hl.bind(mod .. " + V", hl.dsp.window.float())
+        hl.bind(mod .. " + R", hl.dsp.exec_cmd("wofi"))
+        hl.bind(mod .. " + P", hl.dsp.window.pseudo()) -- dwindle
+        hl.bind(mod .. " + J", hl.dsp.layout("togglesplit")) -- dwindle
+        hl.bind(mod .. " + B", hl.dsp.exec_cmd("qutebrowser"))
+        hl.bind(mod .. " + SHIFT + F", hl.dsp.exec_cmd("firefox"))
+        hl.bind(mod .. " + S", hl.dsp.exec_cmd("hyprshot -m region -f screenshot.png"))
+        hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd("hyprshot -m window -f screenshot.png"))
+        hl.bind(mod .. " + D", hl.dsp.exec_cmd("record-region"))
+        hl.bind(mod .. " + SHIFT + D", hl.dsp.exec_cmd("record-window"))
+        hl.bind(mod .. " + SHIFT + CTRL + D", hl.dsp.exec_cmd("pkill -INT wf-recorder"))
+        hl.bind(mod .. " + SHIFT + X", hl.dsp.exec_cmd("hyprpicker -an"))
+
+        -- System actions
+        hl.bind(mod .. " + M", hl.dsp.window.fullscreen())
+        hl.bind(mod .. " + SHIFT + M", hl.dsp.exec_cmd("toggle-mic"))
+        hl.bind(mod .. " + SHIFT + Q", hl.dsp.exec_cmd("systemctl suspend"))
+        hl.bind(mod .. " + SHIFT + equal", hl.dsp.exec_cmd("hyprctl keyword monitor eDP-1, 2560x1600, auto, 1.6"))
+        hl.bind(mod .. " + SHIFT + minus", hl.dsp.exec_cmd("hyprctl keyword monitor eDP-1, 2560x1600, auto, 1"))
+        hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%-"))
+        hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl set +5%"))
+        hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("amixer set Capture nocap"))
+        hl.bind("XF86Launch1", hl.dsp.exec_cmd("amixer set Capture cap"))
+        hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("amixer sset Master 5%+"))
+        hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("amixer sset Master 5%-"))
+
+        -- Focus and workspace movement
+        hl.bind(mod .. " + left", hl.dsp.focus({ direction = "left" }))
+        hl.bind(mod .. " + right", hl.dsp.focus({ direction = "right" }))
+        hl.bind(mod .. " + up", hl.dsp.focus({ direction = "up" }))
+        hl.bind(mod .. " + down", hl.dsp.focus({ direction = "down" }))
+
+        -- Switch workspaces
+        for i = 1, 10 do
+          local key = i % 10
+          hl.bind(mod .. " + " .. key, hs.dsp.focus({ workspace = i }))
+        end
+
+        -- Move active window to a workspace
+        for i = 1, 10 do
+          local key = i % 10
+          hl.bind(mod .. " + SHIFT + " .. key, hs.dsp.window.move({ workspace = i, follow = false }))
+        end
+
+        hl.bind(mod .. " + SHIFT + g", hs.dsp.grab_rogue_windows())
+
+        -- Special workspaces
+        hl.bind(mod .. " + N", hl.dsp.workspace.toggle_special("magic"))
+        hl.bind(mod .. " + SHIFT + N", hl.dsp.window.move({ workspace = "special:magic" }))
+
+        -- Scroll through workspaces
+        hl.bind(mod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
+        hl.bind(mod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
+
+        -- Move/resize windows
+        hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
+        hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+
+        -- Launch services
+        hl.on("hyprland.start", function()
+          hl.exec_cmd("systemctl --user start hyprpolkitagent")
+          hl.exec_cmd("nm-applet --indicator")
+          hl.exec_cmd("waybar")
+          hl.exec_cmd("swaync")
+          hl.exec_cmd("syncthing")
+        end)
       '';
     };
 

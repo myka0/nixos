@@ -22,9 +22,9 @@
 
     spicetify-nix.url = "github:Gerg-L/spicetify-nix";
 
-    hyprland = {
-      url = "github:hyprwm/Hyprland/v0.52.1";
-      inputs.nixpkgs.follows = "nixpkgs";
+    hyprsplit = {
+      url = "github:shezdy/hyprsplit/6b00b677d8905fb38779c91e12d6294e0e586a44";
+      flake = false;
     };
   };
 
