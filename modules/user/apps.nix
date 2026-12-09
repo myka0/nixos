@@ -21,14 +21,12 @@
     gimp-with-plugins
     gimpPlugins.gmic
     vlc
-    mpv
     lutris
     wineWow64Packages.waylandFull
     zoom-us
     unstable.blender
     electrum
     qbittorrent
-    legcord
     unstable.vesktop
     ungoogled-chromium
     libreoffice
