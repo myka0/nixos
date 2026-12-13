@@ -27,7 +27,6 @@
       gtk3
       gtk4
       orchis-theme
-      layan-gtk-theme
       catppuccin-kvantum
       gruvbox-kvantum
       rose-pine-kvantum

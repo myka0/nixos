@@ -4,7 +4,7 @@
   ...
 }: let
   wallpaper = ./wallpapers/teto-tb.jpg;
-  hyprpaper-old = inputs.nixpkgs-2511.legacyPackages.${pkgs.system}.hyprpaper;
+  hyprpaper-old = inputs.nixpkgs-2511.legacyPackages.${pkgs.stdenv.hostPlatform.system}.hyprpaper;
 in {
   services.hyprpaper = {
     enable = true;

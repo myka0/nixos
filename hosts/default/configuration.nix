@@ -84,5 +84,5 @@
     XDG_SESSION_TYPE = "wayland";
   };
 
-  system.stateVersion = "26.05";
+  system.stateVersion = "26.11";
 }

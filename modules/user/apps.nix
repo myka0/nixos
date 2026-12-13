@@ -2,7 +2,9 @@
   pkgs,
   inputs,
   ...
-}: {
+}: let
+  wacomtablet-old = inputs.nixpkgs-2511.legacyPackages.${pkgs.stdenv.hostPlatform.system}.kdePackages.wacomtablet;
+in {
   nixpkgs.config = {
     packageOverrides = pkgs: {
       unstable = import inputs.nixpkgs-unstable {
@@ -33,7 +35,7 @@
     aseprite
     krita
     xf86_input_wacom
-    kdePackages.wacomtablet
+    wacomtablet-old
     prismlauncher
     obsidian
     # pureref

@@ -9,8 +9,9 @@
   config = lib.mkIf config.gnome.enable {
     programs.dconf.enable = true;
 
+    services.desktopManager.gnome.enable = true;
+
     services.xserver = {
-      desktopManager.gnome.enable = true;
       excludePackages = with pkgs; [
         xterm
         xdg-desktop-portal-gnome

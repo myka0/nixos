@@ -31,7 +31,8 @@
       rev = "f6950332ecf59c6c296a0642c4890b0916c0af21";
       hash = "sha256-4va6QA4uBZRr3ZRCS+jxmM4ucywq2PcVQuRdnZhCHxI=";
     };
-    buildInputs = (old.buildInputs or []) ++ [pkgs.libei];
+    buildInputs = (old.buildInputs or []) ++ [pkgs.libei pkgs.qt6.qtbase];
+    nativeBuildInputs = (old.nativeBuildInputs or []) ++ [pkgs.qt6.wrapQtAppsHook];
     postPatch = ''
       substituteInPlace src/shared/Eis.cpp \
         --replace-fail 'eis_client_get_name(eisClient)' '(eis_client_get_name(eisClient) ?: "(unnamed)")' \

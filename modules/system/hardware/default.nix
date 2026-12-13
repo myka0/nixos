@@ -25,11 +25,11 @@
     ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="0b05", ATTR{idProduct}=="19b6", ATTR{power/control}="on"
   '';
 
-  services.journald.extraConfig = ''
-    SystemMaxUse=500M
-    SystemKeepFree=1G
-    MaxRetentionSec=7day
-  '';
+  services.journald.settings.Journal = {
+    SystemMaxUse = "500M";
+    SystemKeepFree = "1G";
+    MaxRetentionSec = "7day";
+  };
 
   hardware = {
     # Enables proprietary firmware for enhanced hardware support
